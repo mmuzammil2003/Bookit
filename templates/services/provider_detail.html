@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        {% if provider.profile_image %}
+                            <img src="{{ provider.profile_image.url }}" class="img-fluid rounded" alt="{{ provider.business_name }}">
+                        {% else %}
+                            <div class="bg-secondary d-flex align-items-center justify-content-center rounded" style="height: 200px;">
+                                <i class="bi bi-building" style="font-size: 3rem; color: white;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h2>{{ provider.business_name }}</h2>
+                        <p class="text-muted">{{ provider.category }}</p>
+                        <div class="mb-2">
+                            <span class="rating-stars">
+                                {% with avg_rating=average_rating|floatformat:0 %}
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= avg_rating|add:"0" %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </span>
+                            <small class="text-muted">({{ total_reviews }} reviews)</small>
+                        </div>
+                        <p><i class="bi bi-geo-alt"></i> {{ provider.address }}, {{ provider.city }}, {{ provider.state }}</p>
+                        <p><i class="bi bi-telephone"></i> {{ provider.phone }}</p>
+                        <p><i class="bi bi-envelope"></i> {{ provider.email }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>About</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ provider.description }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Services</h5>
+            </div>
+            <div class="card-body">
+                {% if services %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Duration</th>
+                                    <th>Price</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for service in services %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ service.name }}</strong><br>
+                                        <small class="text-muted">{{ service.description }}</small>
+                                    </td>
+                                    <td>{{ service.duration }} min</td>
+                                    <td>${{ service.price }}</td>
+                                    <td>
+                                        {% if user.is_customer %}
+                                            <a href="{% url 'appointments:book' %}?provider={{ provider.pk }}&service={{ service.pk }}" class="btn btn-sm btn-primary">Book</a>
+                                        {% elif user.is_provider and user.service_provider.pk == provider.pk %}
+                                            <a href="{% url 'services:service_update' pk=service.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No services available yet.</p>
+                {% endif %}
+                {% if user.is_provider and user.service_provider.pk == provider.pk %}
+                    <a href="{% url 'services:service_create' %}" class="btn btn-primary btn-sm mt-3">Add Service</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Reviews</h5>
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                    {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ review.customer.username }}</strong>
+                            <span class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <p class="mt-2 mb-0">{{ review.comment }}</p>
+                        <small class="text-muted">{{ review.created_at|date:"F d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No reviews yet.</p>
+                {% endif %}
+                
+                {% if user.is_customer %}
+                    <a href="{% url 'reviews:add_review' provider_id=provider.pk %}" class="btn btn-primary mt-3">Write a Review</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Working Hours</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><td>Monday</td><td>{% if provider.monday_start %}{{ provider.monday_start|time:"g:i A" }} - {{ provider.monday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Tuesday</td><td>{% if provider.tuesday_start %}{{ provider.tuesday_start|time:"g:i A" }} - {{ provider.tuesday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Wednesday</td><td>{% if provider.wednesday_start %}{{ provider.wednesday_start|time:"g:i A" }} - {{ provider.wednesday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Thursday</td><td>{% if provider.thursday_start %}{{ provider.thursday_start|time:"g:i A" }} - {{ provider.thursday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Friday</td><td>{% if provider.friday_start %}{{ provider.friday_start|time:"g:i A" }} - {{ provider.friday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Saturday</td><td>{% if provider.saturday_start %}{{ provider.saturday_start|time:"g:i A" }} - {{ provider.saturday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                    <tr><td>Sunday</td><td>{% if provider.sunday_start %}{{ provider.sunday_start|time:"g:i A" }} - {{ provider.sunday_end|time:"g:i A" }}{% else %}Closed{% endif %}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        {% if user.is_customer %}
+            <div class="card">
+                <div class="card-body">
+                    <a href="{% url 'appointments:book' %}?provider={{ provider.pk }}" class="btn btn-primary w-100">Book Appointment</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

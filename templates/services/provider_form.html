@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="mb-4">{% if object %}Update{% else %}Create{% endif %} Provider Profile</h2>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Business Name</label>
+                            {{ form.business_name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            {{ form.category }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        {{ form.address }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">City</label>
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">State</label>
+                            {{ form.state }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Zip Code</label>
+                            {{ form.zip_code }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Profile Image</label>
+                        {{ form.profile_image }}
+                    </div>
+                    
+                    <h5 class="mt-4 mb-3">Working Hours</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Monday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.monday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.monday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Tuesday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.tuesday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.tuesday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Wednesday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.wednesday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.wednesday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Thursday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.thursday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.thursday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Friday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.friday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.friday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Saturday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.saturday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.saturday_end }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2"><label class="form-label">Sunday</label></div>
+                        <div class="col-md-5"><label class="form-label">Start</label>{{ form.sunday_start }}</div>
+                        <div class="col-md-5"><label class="form-label">End</label>{{ form.sunday_end }}</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a href="{% url 'services:provider_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

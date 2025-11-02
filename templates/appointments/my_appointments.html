@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mb-4">My Appointments</h1>
+
+{% if appointments %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Provider</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.provider.business_name }}</td>
+                <td>{{ appointment.service.name }}</td>
+                <td>{{ appointment.appointment_date }}</td>
+                <td>{{ appointment.appointment_time|time:"g:i A" }}</td>
+                <td>
+                    <span class="badge 
+                        {% if appointment.status == 'confirmed' %}bg-success
+                        {% elif appointment.status == 'pending' %}bg-warning
+                        {% elif appointment.status == 'rejected' or appointment.status == 'cancelled' %}bg-danger
+                        {% else %}bg-secondary
+                        {% endif %}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if appointment.can_be_rescheduled %}
+                        <a href="{% url 'appointments:reschedule' pk=appointment.pk %}" class="btn btn-sm btn-outline-primary">Reschedule</a>
+                    {% endif %}
+                    {% if appointment.can_be_cancelled %}
+                        <a href="{% url 'appointments:update_status' pk=appointment.pk action='cancel' %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</a>
+                    {% endif %}
+                    {% if appointment.status == 'completed' %}
+                        <a href="{% url 'reviews:add_review' provider_id=appointment.provider.pk %}?appointment={{ appointment.pk }}" class="btn btn-sm btn-outline-success">Review</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <p>You don't have any appointments yet.</p>
+    <a href="{% url 'services:provider_list' %}" class="btn btn-primary">Browse Providers</a>
+</div>
+{% endif %}
+{% endblock %}
+

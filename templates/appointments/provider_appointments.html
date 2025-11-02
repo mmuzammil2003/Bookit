@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Appointments Management</h1>
+
+{% if appointments %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td>{{ appointment.customer.username }}</td>
+                <td>{{ appointment.service.name }}</td>
+                <td>{{ appointment.appointment_date }}</td>
+                <td>{{ appointment.appointment_time|time:"g:i A" }}</td>
+                <td>
+                    <span class="badge 
+                        {% if appointment.status == 'confirmed' %}bg-success
+                        {% elif appointment.status == 'pending' %}bg-warning
+                        {% elif appointment.status == 'rejected' or appointment.status == 'cancelled' %}bg-danger
+                        {% else %}bg-secondary
+                        {% endif %}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if appointment.status == 'pending' %}
+                        <a href="{% url 'appointments:update_status' pk=appointment.pk action='confirm' %}" class="btn btn-sm btn-success">Confirm</a>
+                        <a href="{% url 'appointments:update_status' pk=appointment.pk action='reject' %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to reject this appointment?')">Reject</a>
+                    {% elif appointment.status == 'confirmed' %}
+                        <a href="{% url 'appointments:update_status' pk=appointment.pk action='complete' %}" class="btn btn-sm btn-primary">Complete</a>
+                        <a href="{% url 'appointments:update_status' pk=appointment.pk action='cancel' %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <p>You don't have any appointments yet.</p>
+</div>
+{% endif %}
+{% endblock %}
+

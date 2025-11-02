@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mb-4">Browse Service Providers</h1>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" name="search" class="form-control" placeholder="Search..." value="{{ request.GET.search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="category" class="form-control">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="city" class="form-control">
+                            <option value="">All Cities</option>
+                            {% for city in cities %}
+                                <option value="{{ city }}" {% if request.GET.city == city %}selected{% endif %}>{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for provider in providers %}
+    <div class="col-md-4">
+        <div class="card">
+            {% if provider.profile_image %}
+                <img src="{{ provider.profile_image.url }}" class="card-img-top provider-card" alt="{{ provider.business_name }}">
+            {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="bi bi-building" style="font-size: 3rem; color: white;"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ provider.business_name }}</h5>
+                <p class="card-text text-muted">{{ provider.category }}</p>
+                <p class="card-text"><small class="text-muted">
+                    <i class="bi bi-geo-alt"></i> {{ provider.city }}, {{ provider.state }}
+                </small></p>
+                <div class="mb-2">
+                    <span class="rating-stars">
+                        {% with avg_rating=provider.average_rating|floatformat:0 %}
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= avg_rating|add:"0" %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        {% endwith %}
+                    </span>
+                    <small class="text-muted">({{ provider.total_reviews }} reviews)</small>
+                </div>
+                <a href="{% url 'services:provider_detail' pk=provider.pk %}" class="btn btn-primary btn-sm">
+                    View Details
+                </a>
+                {% if user.is_customer %}
+                    <a href="{% url 'appointments:book' %}?provider={{ provider.pk }}" class="btn btn-outline-primary btn-sm">
+                        Book Now
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No providers found. Try different search criteria.</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
